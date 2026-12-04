@@ -1,0 +1,43 @@
+/* Sequence diagrams and flowcharts in the Monokai theme colors.
+   Obsidian 1.15 draws ```mermaid blocks with its own renderer ("pele"), colored from --pele-* variables.
+   Changes sequence diagrams (svg.pele-sequence) and flowcharts (svg.pele-flowchart / pele-graph).
+   Flowchart box fills stay in each diagram (classDef fill/stroke); text, lines and group borders come from here.
+
+   Color a participant by giving it a class in the diagram, e.g.
+     properties T: {"class": "seq-green"}
+   Classes: seq-green, seq-orange, seq-blue, seq-grey (same fills and borders as the flowchart classDefs). */
+.theme-dark .mermaid svg.pele-sequence {
+  --pele-border: #9a9ea5;                /* lifelines: soft white, a step below the arrows */
+  --pele-line: var(--text-muted, #e5e9f0); /* message arrows: the theme's muted text color */
+  --pele-fg: var(--text-normal, #dcddde);  /* message text: same as the note text */
+}
+/* Participant boxes: flowchart node colors, white text. */
+.theme-dark .mermaid svg.pele-sequence .pele-actor rect { stroke-width: 2px; }
+.theme-dark .mermaid svg.pele-sequence .pele-actor.seq-green rect  { fill: #2b8a3e; stroke: #8ce99a; }
+.theme-dark .mermaid svg.pele-sequence .pele-actor.seq-orange rect { fill: #d9480f; stroke: #ffc078; }
+.theme-dark .mermaid svg.pele-sequence .pele-actor.seq-blue rect   { fill: #1864ab; stroke: #74c0fc; }
+.theme-dark .mermaid svg.pele-sequence .pele-actor.seq-grey rect   { fill: #5c5f66; stroke: #ced4da; }
+.theme-dark .mermaid svg.pele-sequence .pele-actor[class*="seq-"] .pele-label { fill: var(--text-normal, #dcddde); }
+/* Check bars (notes): flowchart group-box colors. */
+.theme-dark .mermaid svg.pele-sequence .pele-notes rect,
+.theme-dark .mermaid svg.pele-sequence .pele-note rect,
+.theme-dark .mermaid svg.pele-sequence .pele-note path { fill: #3a3d42; stroke: var(--table-border-color, #656773); stroke-width: 1px; }
+.theme-dark .mermaid svg.pele-sequence .pele-notes .pele-label { fill: var(--text-normal, #dcddde); }
+/* Lines: arrows 2.5 px like the flowchart, lifelines 1.5 px. */
+.theme-dark .mermaid svg.pele-sequence .pele-edges path,
+.theme-dark .mermaid svg.pele-sequence .pele-message path,
+.theme-dark .mermaid svg.pele-sequence .pele-message line { stroke-width: 2px; }
+.theme-dark .mermaid svg.pele-sequence .pele-lifelines path { stroke: #9a9ea5; stroke-width: 1.5px; }
+
+/* Flowcharts: the same text, line and border colors as the sequence diagrams.
+   Box fills and box borders come from classDef in each diagram. */
+.theme-dark .mermaid svg.pele-flowchart,
+.theme-dark .mermaid svg.pele-graph {
+  --pele-line: var(--text-muted, #e5e9f0);          /* arrows */
+  --pele-fg: var(--text-normal, #dcddde);           /* box text, group titles, edge labels */
+  --pele-border: var(--table-border-color, #656773); /* group-box borders, like the table lines */
+}
+.theme-dark .mermaid svg.pele-flowchart .pele-edges path,
+.theme-dark .mermaid svg.pele-graph .pele-edges path { stroke-width: 2px; }
+.theme-dark .mermaid svg.pele-flowchart .pele-cluster rect,
+.theme-dark .mermaid svg.pele-graph .pele-cluster rect { stroke-width: 1px; }
