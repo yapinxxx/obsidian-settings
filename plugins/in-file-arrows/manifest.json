@@ -1,0 +1,9 @@
+{
+  "id": "in-file-arrows",
+  "name": "In-File Arrows (local)",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Local: the header back/forward arrows and Navigate back/forward use In-File Navigation History; falls back to Obsidian's own history.",
+  "author": "local",
+  "isDesktopOnly": true
+}
