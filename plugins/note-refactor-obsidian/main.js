@@ -5852,7 +5852,7 @@ var Location;
 var NoteRefactorSettingsTab = /** @class */ (function (_super) {
     __extends(NoteRefactorSettingsTab, _super);
     function NoteRefactorSettingsTab(app, plugin) {
-        var _this = _super.call(this, app, plugin) || this;
+        var _this = Reflect.construct(_super, [app, plugin], this.constructor) || this;
         _this.folderUPop = document.createElement('b');
         _this.filePrefixUPop = document.createElement('b');
         _this.momentDateRegex = new MomentDateRegex();
@@ -6406,7 +6406,7 @@ var instructions = [
 var NoteRefactorModal = /** @class */ (function (_super) {
     __extends(NoteRefactorModal, _super);
     function NoteRefactorModal(app, modalNoteCreation) {
-        var _this = _super.call(this, app) || this;
+        var _this = Reflect.construct(_super, [app], this.constructor) || this;
         _this.modalNoteCreation = modalNoteCreation;
         _this.init();
         return _this;
@@ -6559,7 +6559,7 @@ var ModalNoteCreation = /** @class */ (function () {
 var NoteRefactor = /** @class */ (function (_super) {
     __extends(NoteRefactor, _super);
     function NoteRefactor() {
-        return _super !== null && _super.apply(this, arguments) || this;
+        return _super !== null && Reflect.construct(_super, arguments, this.constructor) || this;
     }
     NoteRefactor.prototype.onInit = function () { };
     NoteRefactor.prototype.onload = function () {
