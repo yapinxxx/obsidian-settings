@@ -238,20 +238,46 @@ module.exports = class InFileNavHistory extends Plugin {
     if (!leaf) return;
     const before = this.entryForLeaf(leaf);
     if (!before) return;
+    // 本機修改：返回點用「點擊的 link 那一行」，不用游標（游標可能停在上面）。
+    const backTo = this.pinToClickedLine(leaf, before, el);
     // Anchor the pre-jump position so a cross-file jump records exactly this.
-    this.snapshots[leaf.id] = before;
-    window.setTimeout(() => {
+    this.snapshots[leaf.id] = backTo;
+    // 本機修改：編輯模式的跳躍常超過 80 ms，故分次檢查到 600 ms。
+    const checks = [JUMP_SETTLE_MS, 200, 400, 600];
+    let n = 0;
+    const check = () => {
+      if (this.navigating) return;
       const after = this.entryForLeaf(leaf);
-      if (!after) return;
+      if (!after || after.path !== before.path) return;
       // Cross-file jumps are recorded by refresh() via the path change; here we
       // only handle same-file jumps, and only if the position actually moved.
-      if (after.path === before.path && JSON.stringify(after.state) !== JSON.stringify(before.state)) {
+      if (JSON.stringify(after.state) !== JSON.stringify(before.state)) {
         const stacks = this.stacksFor(leaf.id);
-        this.pushEntry(stacks.back, before);
+        this.pushEntry(stacks.back, backTo);
         stacks.fwd.length = 0;
         this.scheduleSave();
+        return;
       }
-    }, JUMP_SETTLE_MS);
+      n++;
+      if (n < checks.length) window.setTimeout(check, checks[n] - checks[n - 1]);
+    };
+    window.setTimeout(check, checks[0]);
+  }
+
+  // 本機修改：編輯模式下，把返回點的游標改成被點擊元素所在的行。
+  pinToClickedLine(leaf, entry, el) {
+    try {
+      const view = leaf.view;
+      if (typeof view.getMode !== 'function' || view.getMode() !== 'source') return entry;
+      const editor = view.editor;
+      const cm = editor && editor.cm;
+      if (!cm || !cm.contentDOM || !cm.contentDOM.contains(el)) return entry;
+      const pos = editor.offsetToPos(cm.posAtDOM(el));
+      const at = { line: pos.line, ch: pos.ch };
+      return { path: entry.path, state: Object.assign({}, entry.state, { cursor: { from: at, to: at } }) };
+    } catch (e) {
+      return entry;
+    }
   }
 
   pushEntry(stack, entry) {
