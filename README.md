@@ -23,6 +23,10 @@ Updating these plugins from Community plugins overwrites the changes below.
 - **in-file-arrows** (local plugin, not in Community plugins): the ← → arrows, `Ctrl+Alt+←/→` and the View menu use In-File history. Needs in-file-nav-history.
 - `in-file-nav-history/data.json` is only click history and is not kept here.
 
+## Startup behavior
+
+To reopen the files you had open when you last quit, select **Settings → Files and links → Default file to open → Last opened**. Obsidian saves this per vault as `"openBehavior": ""` in `.obsidian/app.json`.
+
 ## Obsidian folder tree 2026/12/04
 ```
 .obsidian
