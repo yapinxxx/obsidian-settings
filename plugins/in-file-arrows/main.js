@@ -40,7 +40,10 @@ module.exports = class InFileArrows extends Plugin {
     const origGo = histProto.go;
     histProto.go = async function (delta) {
       const owner = this.owner;
-      if ((delta === 1 || delta === -1) && owner && owner.view instanceof MarkdownView) {
+      // Local change: image, PDF and other file views also use In-File, so Back after
+      // jumping to an image returns to the clicked link's line.
+      const fileView = owner && owner.view && (owner.view instanceof MarkdownView || owner.view.file);
+      if ((delta === 1 || delta === -1) && fileView) {
         const s = plugin.stacks(owner);
         if (s) {
           // This pane has In-File history: use only In-File and stop at the end; mixing in
@@ -48,7 +51,7 @@ module.exports = class InFileArrows extends Plugin {
           const list = delta < 0 ? s.back : s.fwd;
           if (list.length > 0) {
             plugin.app.workspace.setActiveLeaf(owner, { focus: true });
-            await plugin.inFile().navigate(delta < 0 ? 'back' : 'fwd');
+            await plugin.inFile().navigate(delta < 0 ? 'back' : 'fwd', owner);
           }
           plugin.refreshAll();
           return;

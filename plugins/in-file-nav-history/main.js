@@ -122,7 +122,13 @@ module.exports = class InFileNavHistory extends Plugin {
   entryForLeaf(leaf) {
     if (!leaf) return null;
     const view = leaf.view;
-    if (!(view instanceof MarkdownView) || !view.file) return null;
+    // Local change: an image, PDF or other non-note file view also counts as a position,
+    // so a jump to it is recorded and Back can return from it.
+    if (!view || !view.file) return null;
+    if (!(view instanceof MarkdownView)) {
+      const state = typeof view.getEphemeralState === 'function' ? view.getEphemeralState() : {};
+      return { path: view.file.path, state: state || {} };
+    }
     // getEphemeralState() returns { cursor, scroll } in exactly the shape
     // setEphemeralState()/openFile's eState expects — works in reading and
     // editing modes alike.
@@ -288,8 +294,10 @@ module.exports = class InFileNavHistory extends Plugin {
     if (stack.length > MAX_HISTORY) stack.shift();
   }
 
-  async navigate(direction) {
-    const leaf = this.markdownLeaf();
+  // Local change: accepts the pane to act on (passed by In-File Arrows), so Back also works
+  // while the pane shows an image.
+  async navigate(direction, targetLeaf) {
+    const leaf = targetLeaf || this.markdownLeaf();
     if (!leaf) return;
     const stacks = this.stacksFor(leaf.id);
     const from = direction === 'back' ? stacks.back : stacks.fwd;
