@@ -238,11 +238,11 @@ module.exports = class InFileNavHistory extends Plugin {
     if (!leaf) return;
     const before = this.entryForLeaf(leaf);
     if (!before) return;
-    // 本機修改：返回點用「點擊的 link 那一行」，不用游標（游標可能停在上面）。
+    // Local change: return to the clicked link's line, not the cursor (it may sit higher up).
     const backTo = this.pinToClickedLine(leaf, before, el);
     // Anchor the pre-jump position so a cross-file jump records exactly this.
     this.snapshots[leaf.id] = backTo;
-    // 本機修改：編輯模式的跳躍常超過 80 ms，故分次檢查到 600 ms。
+    // Local change: jumps in editing mode often take over 80 ms, so check repeatedly up to 600 ms.
     const checks = [JUMP_SETTLE_MS, 200, 400, 600];
     let n = 0;
     const check = () => {
@@ -264,7 +264,7 @@ module.exports = class InFileNavHistory extends Plugin {
     window.setTimeout(check, checks[0]);
   }
 
-  // 本機修改：編輯模式下，把返回點的游標改成被點擊元素所在的行。
+  // Local change: in editing mode, set the return point's cursor to the clicked element's line.
   pinToClickedLine(leaf, entry, el) {
     try {
       const view = leaf.view;
