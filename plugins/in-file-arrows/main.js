@@ -1,7 +1,8 @@
 'use strict';
 
-// 本機 plugin：讓標題列的 ← → 箭頭、Ctrl+Alt+←/→、View 選單的上一頁/下一頁
-// 都走 In-File Navigation History；In-File 沒有紀錄或未載入時，退回 Obsidian 原本的歷史。
+// Local plugin: the header ← → arrows, Ctrl+Alt+←/→ and the View menu's back/forward
+// use In-File Navigation History; with no In-File history, or In-File not loaded, they
+// fall back to Obsidian's own history.
 
 const { Plugin, MarkdownView } = require('obsidian');
 
@@ -34,37 +35,42 @@ module.exports = class InFileArrows extends Plugin {
     this.app.workspace.iterateAllLeaves((l) => { if (!leaf && l.history) leaf = l; });
     if (!leaf) return;
 
-    // 1. 歷史物件的 go(±1)：箭頭與 app:go-back/forward 指令都呼叫它。
+    // 1. The history object's go(±1): the arrows and the app:go-back/forward commands both call it.
     const histProto = Object.getPrototypeOf(leaf.history);
     const origGo = histProto.go;
     histProto.go = async function (delta) {
       const owner = this.owner;
-      if ((delta === 1 || delta === -1) && owner && owner.view instanceof MarkdownView) {
+      // Local change: image, PDF and other file views also use In-File, so Back after
+      // jumping to an image returns to the clicked link's line.
+      const fileView = owner && owner.view && (owner.view instanceof MarkdownView || owner.view.file);
+      if ((delta === 1 || delta === -1) && fileView) {
         const s = plugin.stacks(owner);
         if (s) {
-          // 這個分頁已有 In-File 紀錄：只走 In-File，到頭就停，不混用 Obsidian 的歷史（混用會來回循環）。
+          // This pane has In-File history: use only In-File and stop at the end; mixing in
+          // Obsidian's history makes Back loop.
           const list = delta < 0 ? s.back : s.fwd;
           if (list.length > 0) {
             plugin.app.workspace.setActiveLeaf(owner, { focus: true });
-            await plugin.inFile().navigate(delta < 0 ? 'back' : 'fwd');
+            await plugin.inFile().navigate(delta < 0 ? 'back' : 'fwd', owner);
           }
           plugin.refreshAll();
           return;
         }
-        // 沒有 In-File 紀錄：走 Obsidian 原本的歷史，但不讓 In-File 把這一步記成新的跳躍。
+        // No In-File history: use Obsidian's own history, but don't let In-File record
+        // this step as a new jump.
         return plugin.quietGo(this, origGo, delta, owner);
       }
       return origGo.call(this, delta);
     };
     this.restores.push(() => { histProto.go = origGo; });
 
-    // 2. 箭頭的可用狀態：In-File 有紀錄時也要亮起來。
+    // 2. Arrow enabled state: also light up when In-File has history.
     let proto = this.findNavProto();
     if (proto) {
       const origUpdate = proto.updateNavButtons;
       proto.updateNavButtons = function () {
         origUpdate.call(this);
-        // 有 In-File 紀錄時，箭頭只看 In-File 的紀錄。
+        // With In-File history, the arrows follow only In-File's history.
         const s = plugin.stacks(this.leaf);
         if (s && this.backButtonEl) this.backButtonEl.ariaDisabled = String(s.back.length === 0);
         if (s && this.forwardButtonEl) this.forwardButtonEl.ariaDisabled = String(s.fwd.length === 0);
@@ -72,7 +78,7 @@ module.exports = class InFileArrows extends Plugin {
       this.restores.push(() => { proto.updateNavButtons = origUpdate; });
     }
 
-    // In-File 沒有事件，故在操作後稍等再更新箭頭。
+    // In-File has no events, so refresh the arrows shortly after each action.
     const soon = () => this.refreshSoon();
     this.registerDomEvent(document, 'mouseup', soon, true);
     this.registerDomEvent(document, 'keyup', soon, true);
@@ -106,7 +112,7 @@ module.exports = class InFileArrows extends Plugin {
     return found;
   }
 
-  // 立即更新一次；In-File 最晚 600 ms 才記下同檔跳躍，故 700 ms 再更新一次。
+  // Refresh now, and again at 700 ms: In-File records a same-file jump up to 600 ms late.
   refreshSoon() {
     this.refreshAll();
     if (this._timer) window.clearTimeout(this._timer);
