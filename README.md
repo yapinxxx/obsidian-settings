@@ -19,8 +19,10 @@ Updating these plugins from Community plugins overwrites the changes below.
 - **note-refactor-obsidian 1.8.2**: 3 constructor calls use `Reflect.construct`, so the plugin loads on Obsidian 1.15 (it failed with "Class constructor cannot be invoked without 'new'").
 - **in-file-nav-history 1.2.0**:
   - jumps inside one note are checked up to 600 ms instead of once at 80 ms, so they are also recorded in editing mode;
-  - in editing mode, Back returns to the line of the clicked link, not the cursor.
-- **in-file-arrows** (local plugin, not in Community plugins): the ← → arrows, `Ctrl+Alt+←/→` and the View menu use In-File history. Needs in-file-nav-history.
+  - in editing mode, Back returns to the line of the clicked link, not the cursor;
+  - jumps to an image or PDF opened in the same pane are recorded too, so Back returns to the clicked link.
+- **in-file-arrows** (local plugin, not in Community plugins): the ← → arrows, `Ctrl+Alt+←/→` and the View menu use In-File history, also while the pane shows an image or PDF. Needs in-file-nav-history.
+- Code comments in these plugins are in en-US.
 - `in-file-nav-history/data.json` is only click history and is not kept here.
 
 ## Obsidian folder tree 2026/12/04
